@@ -16,7 +16,7 @@ function buildDbSsl() {
         rejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED !== 'false',
     };
     if (process.env.DB_CA_PEM) {
-        ssl.ca = process.env.DB_CA_PEM.replace(/\\n/g, '\n');
+        ssl.ca = process.env.DB_CA_PEM.trim().replace(/^["']|["']$/g, '').replace(/\\n/g, '\n');
     }
     return ssl;
 }
@@ -24,6 +24,7 @@ function buildDbSsl() {
 const isProd = process.env.NODE_ENV === 'production';
 const port = num('PORT', 4000);
 const publicUrl = (process.env.PUBLIC_URL || `http://localhost:${port}`).replace(/\/$/, '');
+const corsOrigins = (process.env.CORS_ORIGIN || '').split(',').map((s) => s.trim()).filter(Boolean);
 
 const INSECURE_JWT_DEFAULTS = new Set(['dev-secret-doi-trong-env', 'doi-chuoi-nay-thanh-chuoi-ngau-nhien']);
 const rawJwtSecret = (process.env.JWT_SECRET || '').trim();
@@ -37,7 +38,7 @@ export const config = {
     port,
     publicUrl,
     jwtSecret,
-    corsOrigins: (process.env.CORS_ORIGIN || '').split(',').map((s) => s.trim()).filter(Boolean),
+    corsOrigins,
     cookieSecure: process.env.COOKIE_SECURE ? process.env.COOKIE_SECURE === 'true' : publicUrl.startsWith('https://'),
     db: {
         host: process.env.DB_HOST || '127.0.0.1',
@@ -60,6 +61,13 @@ export const config = {
         requireSigned: process.env.OTA_REQUIRE_SIGNATURE ? process.env.OTA_REQUIRE_SIGNATURE === 'true' : isProd,
         urlTtlSec: num('OTA_URL_TTL_SEC', 900),
         signSecret: (process.env.OTA_SIGN_SECRET || '').trim() || jwtSecret,
+    },
+    ntfy: {
+        server: (process.env.NTFY_SERVER || 'https://ntfy.sh').trim().replace(/\/$/, ''),
+        topic: (process.env.NTFY_TOPIC || '').trim(),
+        token: (process.env.NTFY_TOKEN || '').trim(),
+        notifyOffline: process.env.NTFY_NOTIFY_OFFLINE !== 'false',
+        webUrl: (process.env.WEB_URL || '').trim().replace(/\/$/, '') || corsOrigins[0] || publicUrl,
     },
     alertRemindSec: num('ALERT_REMIND_SEC', 60),
     // Không nhận tin nào trong khoảng này → coi thiết bị mất kết nối (dự phòng nếu LWT không đến)

@@ -33,7 +33,8 @@ async function main() {
         await pool.query('SELECT 1 FROM telemetry_minutes LIMIT 1');
         await pool.query('SELECT 1 FROM recordings LIMIT 1');
     } catch (err) {
-        console.error(`[db] Không kết nối được MySQL / chưa có bảng (${err.code || err.message}).`);
+        const detail = [err.code, err.message].filter(Boolean).join(': ');
+        console.error(`[db] Không kết nối được MySQL / chưa có bảng (${detail}).`);
         console.error('     Kiểm tra DB_* trong .env, rồi chạy: npm run db:init (chạy lại được, không mất dữ liệu cũ)');
         process.exit(1);
     }

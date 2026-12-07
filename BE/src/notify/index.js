@@ -1,6 +1,7 @@
-// Điểm gửi thông báo chung. Hiện chỉ có kênh web (Socket.IO + âm báo/Notification trên trình duyệt, phát trong
-// ingest/alertService) và ghi log. Sau này thêm kênh SMS (module 4G) / Telegram: viết 1 file trong thư mục này
-// có hàm send(kind, data) rồi thêm vào mảng channels – không cần sửa chỗ khác.
+// Điểm gửi thông báo chung: ghi log + ntfy.sh (khi cấu hình NTFY_TOPIC).
+// Thêm kênh mới (SMS 4G, Email...): viết 1 file trong thư mục này có hàm send(kind, data) rồi thêm vào channels.
+import { ntfyChannel } from './ntfy.js';
+
 const channels = [
     {
         name: 'log',
@@ -15,6 +16,7 @@ const channels = [
             }
         },
     },
+    ntfyChannel,
 ];
 
 export async function notify(kind, data) {
